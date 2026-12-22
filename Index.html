@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON BASS // Muzikos Studija</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome piktogramos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #FF003C;
+            --neon-green: #00FF41;
+            --neon-blue: #00E5FF;
+            --bg-dark: #07070c;
+            --card-bg: rgba(14, 14, 24, 0.85);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 60, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 15%, rgba(0, 229, 255, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(0, 255, 65, 0.08) 0%, transparent 45%);
+            min-height: 100vh;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Neon švytėjimo efektai */
+        .glow-red { box-shadow: 0 0 15px rgba(255, 0, 60, 0.4), inset 0 0 10px rgba(255, 0, 60, 0.15); }
+        .glow-green { box-shadow: 0 0 15px rgba(0, 255, 65, 0.4), inset 0 0 10px rgba(0, 255, 65, 0.15); }
+        .glow-blue { box-shadow: 0 0 15px rgba(0, 229, 255, 0.4), inset 0 0 10px rgba(0, 229, 255, 0.15); }
+        .text-glow-red { text-shadow: 0 0 10px rgba(255, 0, 60, 0.8); }
+        .text-glow-green { text-shadow: 0 0 10px rgba(0, 255, 65, 0.8); }
+        .text-glow-blue { text-shadow: 0 0 10px rgba(0, 229, 255, 0.8); }
+
+        .neon-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 9999px;
+            background: #1f1f30;
+        }
+
+        input[type="range"].slider-red::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--neon-red);
+            box-shadow: 0 0 14px var(--neon-red);
+            margin-top: -6px;
+            border: 2px solid #fff;
+        }
+
+        input[type="range"].slider-green::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            box-shadow: 0 0 14px var(--neon-green);
+            margin-top: -6px;
+            border: 2px solid #fff;
+        }
+
+        input[type="range"].slider-blue::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 12px var(--neon-blue);
+            margin-top: -4px;
+            border: 2px solid #fff;
+        }
+
+        /* Animacija */
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(255, 0, 60, 0.5); }
+            33% { border-color: rgba(0, 255, 65, 0.5); }
+            66% { border-color: rgba(0, 229, 255, 0.5); }
+        }
+        .animate-neon-border {
+            animation: pulseBorder 6s infinite linear;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #07070c; }
+        ::-webkit-scrollbar-thumb { background: #26263a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-blue); }
+    </style>
+</head>
+<body class="selection:bg-[#00E5FF] selection:text-black">
+
+    <!-- Pranešimų juosta (Toast vietoj alert) -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-[150%] transition-transform duration-300 max-w-sm">
+        <div class="neon-card px-5 py-3 flex items-center gap-3 border-l-4 border-[#00E5FF] shadow-2xl">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-[#00E5FF] text-lg"></i>
+            <span id="toast-msg" class="text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <!-- 1. PRADŽIOS LANGAS (Svečias / Admin pasirinkimas) -->
+    <div id="landing-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#07070c]/95 backdrop-blur-md">
+        <div class="neon-card animate-neon-border border-2 p-8 sm:p-10 max-w-md w-full text-center relative overflow-hidden">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-black border border-[#00E5FF] glow-blue mb-4">
+                    <i class="fa-solid fa-wave-square text-3xl text-[#00E5FF] text-glow-blue"></i>
+                </div>
+                <h1 class="font-orbitron text-3xl sm:text-4xl font-black tracking-wider">
+                    <span class="text-[#FF003C] text-glow-red">NEON</span>
+                    <span class="text-[#00FF41] text-glow-green">BASS</span>
+                </h1>
+                <p class="text-gray-400 text-sm mt-2">Asmeninė muzikos studija su tikru Bass Boost</p>
+            </div>
+
+            <div class="space-y-4">
+                <button id="btn-enter-guest" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#00FF41] text-black font-bold text-base tracking-wide hover:opacity-90 transition transform active:scale-95 shadow-lg shadow-[#00E5FF]/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-headphones"></i>
+                    Klausytis kaip svečias
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-gray-800"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-500 uppercase tracking-widest">Tik savininkui</span>
+                    <div class="flex-grow border-t border-gray-800"></div>
+                </div>
+
+                <button id="btn-show-admin-login" class="w-full py-3.5 px-6 rounded-xl bg-black/70 border border-[#FF003C]/60 text-[#FF003C] font-semibold hover:bg-[#FF003C] hover:text-white transition glow-red flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Admin prisijungimas
+                </button>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-6">Registracijos nėra. Tik Admin gali kelti ar trinti muziką.</p>
+        </div>
+    </div>
+
+    <!-- ADMIN PRISIJUNGIMO MODALAS -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="neon-card border border-[#FF003C] glow-red p-7 max-w-sm w-full relative">
+            <button id="btn-close-admin-modal" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-lg bg-[#FF003C]/20 flex items-center justify-center text-[#FF003C]">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h2 class="font-orbitron font-bold text-lg text-white">ADMIN PRISIJUNGIMAS</h2>
+                    <p class="text-xs text-gray-400">Įveskite administratoriaus slaptažodį</p>
+                </div>
+            </div>
+
+            <form id="admin-login-form" class="space-y-4">
+                <div>
+                    <input type="password" id="admin-password-input" placeholder="Įveskite slaptažodį" class="w-full px-4 py-3 rounded-xl bg-[#0a0a12] border border-gray-700 focus:border-[#FF003C] focus:outline-none text-white placeholder-gray-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#FF003C] hover:bg-[#ff1a50] text-white font-bold tracking-wide transition shadow-lg shadow-[#FF003C]/30">
+                    Prisijungti
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAGRINDINĖ APLIKA -->
+    <div class="max-w-6xl mx-auto px-4 py-6 pb-16">
+        
+        <!-- Viršutinė juosta (Header) -->
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-black border border-[#00E5FF] glow-blue flex items-center justify-center">
+                    <i class="fa-solid fa-bolt text-[#00FF41] text-xl text-glow-green"></i>
+                </div>
+                <div>
+                    <h1 class="font-orbitron text-xl sm:text-2xl font-black tracking-wider leading-none">
+                        <span class="text-[#FF003C] text-glow-red">NEON</span>
+                        <span class="text-[#00FF41] text-glow-green">BASS</span>
+                        <span class="text-[#00E5FF] text-glow-blue text-sm ml-1">PRO</span>
+                    </h1>
+                    <span id="role-badge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] mt-1">
+                        Svečio režimas
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Saugiklio / sinchronizacijos statuso indikatorius -->
+                <div id="sync-status" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-gray-300">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                    <span id="sync-text">Jungiamasi...</span>
+                </div>
+
+                <button id="header-admin-btn" class="px-4 py-2.5 rounded-xl bg-black border border-[#FF003C]/70 text-[#FF003C] hover:bg-[#FF003C] hover:text-white text-sm font-semibold transition flex items-center gap-2 glow-red">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="header-admin-btn-text">Admin prisijungimas</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Pagrindinis tinklelis -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- KAIRĖ: Vizualizatorius, Grotuvas ir Bass/Garsas (7 stulpeliai) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Garso vizualizatorius -->
+                <div class="neon-card p-5 border border-[#00E5FF]/30 glow-blue relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#00FF41] animate-ping"></span>
+                            <span class="text-xs font-orbitron tracking-widest text-gray-300">SPECTRUM ANALYZER</span>
+                        </div>
+                        <span id="track-source-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300">Demo Synth</span>
+                    </div>
+                    <div class="w-full h-44 sm:h-52 bg-[#050508] rounded-xl overflow-hidden border border-white/5 relative">
+                        <canvas id="visualizer" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Dabartinė daina -->
+                    <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="overflow-hidden flex-1">
+                            <h2 id="current-title" class="font-orbitron text-lg sm:text-xl font-bold text-white truncate">Nėra pasirinktos dainos</h2>
+                            <p id="current-artist" class="text-sm text-[#00E5FF]">Įkelkite muziką į grojaraštį</p>
+                        </div>
+                        <div class="flex items-center gap-4 shrink-0">
+                            <button id="current-like-btn" title="Patinka (Laikinti)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-[#FF003C] hover:border-[#FF003C]/50 transition text-sm">
+                                <i class="fa-regular fa-heart"></i>
+                                <span id="current-like-count" class="font-mono font-bold">0</span>
+                            </button>
+                            <div class="flex items-center gap-2 text-xs font-mono text-gray-400">
+                                <span id="current-time">0:00</span>
+                                <span>/</span>
+                                <span id="total-time">0:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Laiko juosta (Seek Bar) -->
+                    <div class="mt-3">
+                        <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.1" class="slider-blue">
+                    </div>
+
+                    <!-- Grotuvo mygtukai -->
+                    <div class="mt-5 flex items-center justify-center gap-5 sm:gap-7">
+                        <button id="btn-loop" title="Kartoti dainą" class="w-10 h-10 rounded-full bg-white/5 text-gray-400 hover:text-[#00FF41] flex items-center justify-center transition">
+                            <i class="fa-solid fa-repeat"></i>
+                        </button>
+                        <button id="btn-prev" title="Ankstesnė" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 text-white hover:border-[#00E5FF] hover:text-[#00E5FF] flex items-center justify-center transition active:scale-95">
+                            <i class="fa-solid fa-backward-step text-lg"></i>
+                        </button>
+                        <button id="btn-play" title="Groti / Pauzė" class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#FF003C] via-[#00FF41] to-[#00E5FF] p-[2px] hover:scale-105 transition active:scale-95 shadow-xl shadow-[#00E5FF]/20">
+                            <div class="w-full h-full rounded-full bg-[#0a0a12] flex items-center justify-center">
+                                <i id="play-icon" class="fa-solid fa-play text-2xl text-white ml-1"></i>
+                            </div>
+                        </button>
+                        <button id="btn-next" title="Kita" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 text-white hover:border-[#00E5FF] hover:text-[#00E5FF] flex items-center justify-center transition active:scale-95">
+                            <i class="fa-solid fa-forward-step text-lg"></i>
+                        </button>
+                        <button id="btn-mute" title="Nutildyti" class="w-10 h-10 rounded-full bg-white/5 text-gray-400 hover:text-[#FF003C] flex items-center justify-center transition">
+                            <i id="volume-icon" class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TIKRAS BASS BOOST IR GARSO VALDIKLIS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Bass Boost (BiquadFilterNode lowshelf 120Hz + 60Hz Sub-bass) -->
+                    <div class="neon-card p-5 border border-[#FF003C]/40 glow-red">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-drum text-[#FF003C]"></i>
+                                <span class="font-orbitron text-sm font-bold text-white">BASS BOOST</span>
+                            </div>
+                            <span id="bass-value" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-[#FF003C]/20 text-[#FF003C]">0 dB</span>
+                        </div>
+                        <input type="range" id="bass-slider" min="-10" max="40" value="0" step="1" class="slider-red">
+                        <div class="flex justify-between text-[10px] text-gray-500 mt-1.5 font-mono">
+                            <span>-10 dB</span>
+                            <span>+15 dB</span>
+                            <span>+40 dB (MAX)</span>
+                        </div>
+                        <button id="btn-extreme-bass" class="mt-3 w-full py-2 rounded-xl bg-black/60 border border-[#FF003C]/60 text-[#FF003C] hover:bg-[#FF003C] hover:text-white font-orbitron text-xs font-bold tracking-wider transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>EXTREME BASS 🔥</span>
+                        </button>
+                    </div>
+
+                    <!-- Garsumas (GainNode) -->
+                    <div class="neon-card p-5 border border-[#00FF41]/40 glow-green flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-volume-high text-[#00FF41]"></i>
+                                    <span class="font-orbitron text-sm font-bold text-white">GARSUMAS</span>
+                                </div>
+                                <span id="volume-value" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-[#00FF41]/20 text-[#00FF41]">100%</span>
+                            </div>
+                            <input type="range" id="volume-slider" min="0" max="200" value="100" step="1" class="slider-green">
+                            <div class="flex justify-between text-[10px] text-gray-500 mt-1.5 font-mono">
+                                <span>0%</span>
+                                <span>100%</span>
+                                <span>200% Boost</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-3 text-center">
+                            <i class="fa-solid fa-shield-cat text-[#00FF41] mr-1"></i>
+                            Sub-bass ir kompresorius apsaugo nuo iškraipymo
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEŠINĖ: Įkėlimo Panelė ir Grojaraštis (5 stulpeliai) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- ĮKĖLIMO PANELĖ (Matoma VISIEMS vartotojams) -->
+                <div id="upload-panel" class="neon-card p-5 border-2 border-[#00E5FF]/50 glow-blue">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-orbitron text-sm font-bold text-[#00E5FF] flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            ĮKELTI SAVO MUZIKĄ
+                        </h3>
+                        <span class="text-[10px] bg-[#00E5FF]/20 text-[#00E5FF] px-2 py-0.5 rounded font-bold">DEBESYJE</span>
+                    </div>
+
+                    <form id="upload-form" class="space-y-3">
+                        <input type="text" id="upload-title" placeholder="Dainos pavadinimas *" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0a12] border border-gray-700 focus:border-[#00FF41] focus:outline-none text-sm text-white">
+                        <input type="text" id="upload-artist" placeholder="Atlikėjas / kūrėjas (nebūtina)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0a12] border border-gray-700 focus:border-[#00FF41] focus:outline-none text-sm text-white">
+                        
+                        <label id="drop-zone" class="block w-full border-2 border-dashed border-[#00E5FF]/50 hover:border-[#00FF41] rounded-xl p-4 text-center cursor-pointer transition bg-black/40">
+                            <input type="file" id="upload-file" accept="audio/*" class="hidden">
+                            <i class="fa-solid fa-music text-2xl text-[#00E5FF] mb-1"></i>
+                            <p id="file-name-label" class="text-xs text-gray-300">Paspauskite arba įtempkite .mp3 / .wav / .ogg / .m4a</p>
+                        </label>
+
+                        <button type="submit" id="upload-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF003C] to-[#00E5FF] text-white font-bold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 disabled:opacity-50">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Įkelti į grojaraštį</span>
+                        </button>
+
+                        <!-- Įkėlimo progreso juosta -->
+                        <div id="upload-progress-container" class="hidden mt-3 space-y-1.5">
+                            <div class="flex justify-between text-[11px] font-mono text-[#00E5FF]">
+                                <span id="upload-progress-label">Ruošiama...</span>
+                                <span id="upload-progress-percent">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-[#00E5FF]/30">
+                                <div id="upload-progress-bar" class="h-full bg-gradient-to-r from-[#FF003C] via-[#00FF41] to-[#00E5FF] w-0 transition-all duration-150"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- GROJARAŠTIS -->
+                <div class="neon-card p-5 border border-white/10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-orbitron text-sm font-bold text-[#00E5FF] flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul"></i>
+                            GROJARAŠTIS
+                        </h3>
+                        <span id="track-count" class="text-xs font-mono text-gray-400">0 dain.</span>
+                    </div>
+
+                    <div id="playlist" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Dainos įkeliamos per JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, updateDoc, increment, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        /* =========================================================
+           KONFIGŪRACIJA IR BŪSENA
+        ========================================================= */
+        const ADMIN_PASSWORD = "OMG_gg";
+        let isAdmin = false;
+
+        // Firebase kintamieji
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-bass-default';
+        let fbApp = null;
+        let auth = null;
+        let firestore = null;
+        let storage = null;
+        let currentUser = null;
+        let cloudEnabled = false;
+        let unsubscribeTracks = null;
+
+        // Unikalus anoniminis vartotojo ID (fallback arba papildomas ID)
+        let currentUserId = "user-" + Math.random().toString(36).substring(2, 11);
+
+        // Vartotojo pamėgtų (liked) dainų sąrašas atmintyje
+        let userLikes = [];
+
+        let tracks = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isLooping = false;
+        let isMuted = false;
+        let isExtremeBass = false;
+        let previousVolume = 100;
+
+        // Web Audio API mazgai
+        let audioCtx = null;
+        let audioElement = new Audio();
+        audioElement.crossOrigin = "anonymous";
+        let sourceNode = null;
+        let bassFilter = null;
+        let subBassFilter = null;
+        let compressorNode = null;
+        let gainNode = null;
+        let analyser = null;
+        let animationId = null;
+
+        // IndexedDB konfigūracija (atsarginis režimas / offline cache)
+        const DB_NAME = "NeonBassMusicDB";
+        const DB_VERSION = 1;
+        const STORE_NAME = "tracks";
+        let db = null;
+
+        /* =========================================================
+           SAUGIKLIO / SINCHRONIZACIJOS STATUSO INDIKATORIUS
+        ========================================================= */
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById("sync-dot");
+            const label = document.getElementById("sync-text");
+            if (!dot || !label) return;
+
+            label.textContent = text;
+            dot.className = "w-2 h-2 rounded-full";
+
+            if (state === "synced") {
+                dot.classList.add("bg-[#00FF41]", "shadow-[0_0_8px_#00FF41]");
+            } else if (state === "saving") {
+                dot.classList.add("bg-[#00E5FF]", "animate-ping");
+            } else if (state === "offline") {
+                dot.classList.add("bg-yellow-400");
+            } else if (state === "error") {
+                dot.classList.add("bg-[#FF003C]");
+            }
+        }
+
+        /* =========================================================
+           TOAST PRANEŠIMAI (vietoj alert)
+        ========================================================= */
+        function showToast(message, type = "info") {
+            const toast = document.getElementById("toast");
+            const msg = document.getElementById("toast-msg");
+            const icon = document.getElementById("toast-icon");
+            const box = toast.firstElementChild;
+
+            msg.textContent = message;
+            box.className = "neon-card px-5 py-3 flex items-center gap-3 border-l-4 shadow-2xl";
+
+            if (type === "success") {
+                box.classList.add("border-[#00FF41]");
+                icon.className = "fa-solid fa-circle-check text-[#00FF41] text-lg";
+            } else if (type === "error") {
+                box.classList.add("border-[#FF003C]");
+                icon.className = "fa-solid fa-circle-exclamation text-[#FF003C] text-lg";
+            } else {
+                box.classList.add("border-[#00E5FF]");
+                icon.className = "fa-solid fa-circle-info text-[#00E5FF] text-lg";
+            }
+
+            toast.classList.remove("translate-x-[150%]");
+            setTimeout(() => toast.classList.add("translate-x-[150%]"), 3200);
+        }
+
+        /* =========================================================
+           INDEXED DB (Atsarginis vietinis išsaugojimas)
+        ========================================================= */
+        function initDB() {
+            return new Promise((resolve) => {
+                try {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = (e) => {
+                        const database = e.target.result;
+                        if (!database.objectStoreNames.contains(STORE_NAME)) {
+                            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+                        }
+                    };
+                    request.onsuccess = (e) => {
+                        db = e.target.result;
+                        resolve(db);
+                    };
+                    request.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        function getAllTracksFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve([]);
+                try {
+                    const tx = db.transaction(STORE_NAME, "readonly");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                } catch (e) {
+                    resolve([]);
+                }
+            });
+        }
+
+        function saveTrackToDB(track) {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                try {
+                    const tx = db.transaction(STORE_NAME, "readwrite");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(track);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => resolve();
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        function deleteTrackFromDB(id) {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                try {
+                    const tx = db.transaction(STORE_NAME, "readwrite");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => resolve();
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        /* =========================================================
+           FIREBASE PRISIJUNGIMAS IR REALAUS LAIKO SINCHRONIZACIJA
+        ========================================================= */
+        async function initCloudSync() {
+            if (typeof __firebase_config === 'undefined') {
+                setSyncStatus("offline", "Tik šiame įrenginyje (Offline)");
+                return false;
+            }
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                fbApp = initializeApp(firebaseConfig);
+                auth = getAuth(fbApp);
+                firestore = getFirestore(fbApp);
+                try {
+                    storage = getStorage(fbApp);
+                } catch (e) {
+                    storage = null;
+                }
+
+                // RULE 3: Auth prieš visas Firestore užklausas
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    setSyncStatus("offline", "Tik šiame įrenginyje (Offline)");
+                    return false;
+                }
+
+                currentUserId = currentUser.uid;
+                cloudEnabled = true;
+                subscribeToTracks();
+                return true;
+            } catch (err) {
+                console.error("Firebase init klaida:", err);
+                setSyncStatus("offline", "Tik šiame įrenginyje (Offline)");
+                return false;
+            }
+        }
+
+        function subscribeToTracks() {
+            if (!firestore || !currentUser) return;
+            // RULE 1: Griežtas kelias viešiems duomenims
+            const colRef = collection(firestore, 'artifacts', appId, 'public', 'data', 'tracks');
+
+            unsubscribeTracks = onSnapshot(colRef, (snapshot) => {
+                const cloudTracks = [];
+                snapshot.forEach((docSnap) => {
+                    cloudTracks.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // RULE 2: Rūšiuojame JS atmintyje (be orderBy užklausos)
+                cloudTracks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                const prevTrackId = tracks[currentIndex]?.id;
+                tracks = cloudTracks;
+
+                if (prevTrackId) {
+                    const newIdx = tracks.findIndex(t => t.id === prevTrackId);
+                    currentIndex = newIdx !== -1 ? newIdx : 0;
+                } else {
+                    currentIndex = 0;
+                }
+
+                setSyncStatus("synced", "Sinchronizuota (Debesyje)");
+                if (!isPlaying && tracks.length) {
+                    loadTrack(currentIndex, false);
+                } else {
+                    updateCurrentLikeUI();
+                    renderPlaylist();
+                }
+            }, (error) => {
+                console.error("Firestore onSnapshot klaida:", error);
+                setSyncStatus("error", "Ryšio klaida (naudojama vietinė)");
+            });
+        }
+
+        // Pagalbinė funkcija failui paversti į saugų DataURL (kad veiktų be atskiro Storage CORS)
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (e) => reject(e);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* =========================================================
+           WEB AUDIO API (EXTREME Bass Boost, Sub-bass, Compressor, Gain)
+        ========================================================= */
+        function initAudioContext() {
+            if (audioCtx) {
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                return;
+            }
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+
+            sourceNode = audioCtx.createMediaElementSource(audioElement);
+
+            // Pagrindinis BASS BOOST filtras (120Hz)
+            bassFilter = audioCtx.createBiquadFilter();
+            bassFilter.type = "lowshelf";
+            bassFilter.frequency.value = 120;
+            bassFilter.gain.value = parseFloat(document.getElementById("bass-slider").value);
+
+            // Papildomas SUB-BASS filtras (60Hz) EXTREME režimui
+            subBassFilter = audioCtx.createBiquadFilter();
+            subBassFilter.type = "lowshelf";
+            subBassFilter.frequency.value = 60;
+            subBassFilter.gain.value = isExtremeBass ? 18 : 0;
+
+            // Kompresorius (apsaugo nuo garso nutrūkimo esant dideliam bosui)
+            compressorNode = audioCtx.createDynamicsCompressor();
+            compressorNode.threshold.setValueAtTime(-12, audioCtx.currentTime);
+            compressorNode.knee.setValueAtTime(30, audioCtx.currentTime);
+            compressorNode.ratio.setValueAtTime(12, audioCtx.currentTime);
+            compressorNode.attack.setValueAtTime(0.003, audioCtx.currentTime);
+            compressorNode.release.setValueAtTime(0.25, audioCtx.currentTime);
+
+            // Garso stiprumo mazgas (GainNode)
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = parseFloat(document.getElementById("volume-slider").value) / 100;
+
+            // AnalyserNode vizualizatoriui
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+
+            // Sujungimas: Audio -> Bass -> SubBass -> Compressor -> Gain -> Analyser -> Garsiakalbiai
+            sourceNode.connect(bassFilter);
+            bassFilter.connect(subBassFilter);
+            subBassFilter.connect(compressorNode);
+            compressorNode.connect(gainNode);
+            gainNode.connect(analyser);
+            analyser.connect(audioCtx.destination);
+
+            drawVisualizer();
+        }
+
+        function drawVisualizer() {
+            const canvas = document.getElementById("visualizer");
+            const ctx = canvas.getContext("2d");
+
+            function render() {
+                animationId = requestAnimationFrame(render);
+                const rect = canvas.getBoundingClientRect();
+                if (canvas.width !== rect.width || canvas.height !== rect.height) {
+                    canvas.width = rect.width;
+                    canvas.height = rect.height;
+                }
+
+                ctx.fillStyle = "rgba(5, 5, 8, 0.35)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (!analyser) return;
+
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                analyser.getByteFrequencyData(dataArray);
+
+                const barWidth = (canvas.width / bufferLength) * 2.2;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = (dataArray[i] / 255) * (canvas.height - 10);
+
+                    // Spalvų perėjimas tarp Neon Raudonos, Žalios ir Mėlynos
+                    let color = "#00E5FF";
+                    if (i < bufferLength * 0.25) color = "#FF003C"; // Žemi dažniai (Bass)
+                    else if (i < bufferLength * 0.55) color = "#00FF41"; // Vidutiniai
+
+                    ctx.fillStyle = color;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = color;
+
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth - 2, barHeight);
+                    x += barWidth;
+                }
+                ctx.shadowBlur = 0;
+            }
+            render();
+        }
+
+        /* =========================================================
+           GROTUVO LOGIKA
+        ========================================================= */
+        function updateCurrentLikeUI() {
+            const btn = document.getElementById("current-like-btn");
+            const countEl = document.getElementById("current-like-count");
+            if (!tracks.length || !tracks[currentIndex]) {
+                countEl.textContent = "0";
+                btn.classList.remove("text-[#FF003C]", "border-[#FF003C]");
+                btn.querySelector("i").className = "fa-regular fa-heart";
+                return;
+            }
+            const track = tracks[currentIndex];
+            const isLiked = userLikes.includes(track.id);
+            countEl.textContent = track.likes || 0;
+            btn.classList.toggle("text-[#FF003C]", isLiked);
+            btn.classList.toggle("border-[#FF003C]", isLiked);
+            btn.querySelector("i").className = isLiked ? "fa-solid fa-heart" : "fa-regular fa-heart";
+        }
+
+        function loadTrack(index, autoPlay = false) {
+            if (!tracks.length) {
+                document.getElementById("current-title").textContent = "Nėra pasirinktos dainos";
+                document.getElementById("current-artist").textContent = "Įkelkite muziką į grojaraštį";
+                document.getElementById("track-source-badge").textContent = "Tuščia";
+                document.getElementById("current-time").textContent = "0:00";
+                document.getElementById("total-time").textContent = "0:00";
+                document.getElementById("seek-bar").value = 0;
+                pauseAudio();
+                audioElement.src = "";
+                updateCurrentLikeUI();
+                renderPlaylist();
+                return;
+            }
+            currentIndex = (index + tracks.length) % tracks.length;
+            const track = tracks[currentIndex];
+
+            if (audioElement.src && audioElement.src.startsWith("blob:")) {
+                URL.revokeObjectURL(audioElement.src);
+            }
+
+            if (track.audioUrl) {
+                audioElement.src = track.audioUrl;
+            } else if (track.blob) {
+                audioElement.src = URL.createObjectURL(track.blob);
+            } else if (track.isChunked && cloudEnabled && firestore && currentUser) {
+                // Jei failas buvo išskaidytas (chunking) į dalis po ~500KB Firestore
+                setSyncStatus("saving", "Kraunama daina...");
+                (async () => {
+                    try {
+                        const chunksRef = collection(firestore, 'artifacts', appId, 'public', 'data', 'tracks', track.id, 'chunks');
+                        const snap = await getDocs(chunksRef);
+                        const chunks = [];
+                        snap.forEach(d => chunks.push(d.data()));
+                        chunks.sort((a, b) => a.index - b.index);
+                        const fullDataUrl = chunks.map(c => c.data).join("");
+                        if (tracks[currentIndex]?.id === track.id) {
+                            audioElement.src = fullDataUrl;
+                            if (autoPlay) playAudio();
+                        }
+                        setSyncStatus("synced", "Sinchronizuota (Debesyje)");
+                    } catch (e) {
+                        console.error("Chunk load klaida:", e);
+                        setSyncStatus("error", "Klaida kraunant dainą");
+                    }
+                })();
+            } else {
+                audioElement.src = "";
+            }
+
+            document.getElementById("current-title").textContent = track.title;
+            document.getElementById("current-artist").textContent = track.artist || "Nežinomas atlikėjas";
+            document.getElementById("track-source-badge").textContent = track.ownerId === currentUserId ? "Tavo kūrinys" : "Bendruomenės";
+
+            updateCurrentLikeUI();
+            renderPlaylist();
+
+            if (autoPlay) {
+                playAudio();
+            }
+        }
+
+        function playAudio() {
+            if (!tracks.length) return showToast("Grojaraštis tuščias! Įkelkite dainą.", "info");
+            initAudioContext();
+            audioElement.play().then(() => {
+                isPlaying = true;
+                document.getElementById("play-icon").className = "fa-solid fa-pause text-2xl text-white";
+                renderPlaylist();
+            }).catch((err) => {
+                console.error(err);
+                showToast("Nepavyko paleisti garso", "error");
+            });
+        }
+
+        function pauseAudio() {
+            audioElement.pause();
+            isPlaying = false;
+            document.getElementById("play-icon").className = "fa-solid fa-play text-2xl text-white ml-1";
+            renderPlaylist();
+        }
+
+        function formatTime(sec) {
+            if (isNaN(sec)) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        /* =========================================================
+           LIKE (LAIKINIMO) SISTEMA - PATAISYTA BE KLAIDŲ
+        ========================================================= */
+        async function toggleLike(trackId) {
+            const track = tracks.find(t => t.id === trackId);
+            if (!track) return;
+
+            const idx = userLikes.indexOf(trackId);
+            const isNowLiked = idx === -1;
+            const delta = isNowLiked ? 1 : -1;
+
+            if (isNowLiked) {
+                userLikes.push(trackId);
+            } else {
+                userLikes.splice(idx, 1);
+            }
+
+            // 1. Optimistinis UI atnaujinimas IŠ KART
+            track.likes = Math.max(0, (track.likes || 0) + delta);
+            updateCurrentLikeUI();
+            renderPlaylist();
+
+            // 2. Visada išsaugome vietoje (IndexedDB) - be jokių klaidų
+            try {
+                await saveTrackToDB(track);
+            } catch (e) {
+                console.warn("Vietinis Like išsaugojimas nepavyko:", e);
+            }
+
+            // 3. Asinchroniškai sinchronizuojame su Firebase Firestore (jei daina yra debesyje)
+            if (cloudEnabled && currentUser && firestore && !track.isLocalOnly) {
+                try {
+                    const docRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'tracks', trackId);
+                    await updateDoc(docRef, { likes: increment(delta) });
+                } catch (err) {
+                    // Jei dokumento dar nėra debesyje arba laikinai nėra ryšio - nerodome klaidos vartotojui
+                    console.warn("Like debesijos sinchronizacija praleista:", err);
+                }
+            }
+        }
+
+        /* =========================================================
+           GROJARAŠČIO ATVAIZDAVIMAS
+        ========================================================= */
+        function renderPlaylist() {
+            const container = document.getElementById("playlist");
+            document.getElementById("track-count").textContent = `${tracks.length} dain.`;
+            container.innerHTML = "";
+
+            if (!tracks.length) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-white/10 rounded-xl bg-black/30">
+                        <i class="fa-solid fa-compact-disc text-4xl text-[#00E5FF]/50 mb-3"></i>
+                        <p class="text-sm font-medium text-gray-300">Kol kas nėra įkeltos muzikos.</p>
+                        <p class="text-xs text-gray-500 mt-1">Įkelk pirmąjį kūrinį!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            tracks.forEach((track, idx) => {
+                const isActive = idx === currentIndex;
+                const isOwner = track.ownerId === currentUserId;
+                const canDelete = isAdmin || isOwner;
+                const isLiked = userLikes.includes(track.id);
+
+                const item = document.createElement("div");
+                item.className = `flex items-center justify-between gap-2 p-3 rounded-xl border transition cursor-pointer ${
+                    isActive
+                        ? "bg-[#00E5FF]/15 border-[#00E5FF] glow-blue"
+                        : "bg-white/5 border-white/5 hover:border-white/20"
+                }`;
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden flex-1" data-play-index="${idx}">
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                            isActive ? "bg-[#00E5FF] text-black" : "bg-black/60 text-gray-400"
+                        }">
+                            <i class="fa-solid ${isActive && isPlaying ? 'fa-volume-high' : 'fa-music'} text-sm"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-sm font-semibold truncate ${isActive ? 'text-white' : 'text-gray-200'}">${track.title}</p>
+                            <p class="text-xs text-gray-400 truncate">${track.artist || 'Nežinomas atlikėjas'} ${isOwner ? '• Tavo' : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-like-id="${track.id}" title="Patinka" class="flex items-center gap-1 px-2.5 h-8 rounded-lg bg-white/5 hover:bg-[#FF003C]/20 transition text-xs ${isLiked ? 'text-[#FF003C]' : 'text-gray-400'}">
+                            <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            <span class="font-mono">${track.likes || 0}</span>
+                        </button>
+                        ${canDelete ? `
+                            <button data-delete-id="${track.id}" title="${isAdmin && !isOwner ? 'Ištrinti (Admin)' : 'Ištrinti savo dainą'}" class="w-8 h-8 rounded-lg bg-[#FF003C]/20 text-[#FF003C] hover:bg-[#FF003C] hover:text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+
+                item.querySelector(`[data-play-index="${idx}"]`).addEventListener("click", () => {
+                    loadTrack(idx, true);
+                });
+
+                item.querySelector(`[data-like-id="${track.id}"]`).addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    toggleLike(track.id);
+                });
+
+                const delBtn = item.querySelector(`[data-delete-id="${track.id}"]`);
+                if (delBtn) {
+                    delBtn.addEventListener("click", async (e) => {
+                        e.stopPropagation();
+                        try {
+                            setSyncStatus("saving", "Trinama...");
+                            if (cloudEnabled && currentUser) {
+                                const docRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'tracks', track.id);
+                                await deleteDoc(docRef);
+                                setSyncStatus("synced", "Sinchronizuota (Debesyje)");
+                            }
+                            await deleteTrackFromDB(track.id);
+                            tracks = tracks.filter(t => t.id !== track.id);
+                            showToast(`Ištrinta: ${track.title}`, "info");
+                            if (currentIndex >= tracks.length) currentIndex = 0;
+                            loadTrack(currentIndex, false);
+                        } catch (err) {
+                            console.error("Trynimo klaida:", err);
+                            showToast("Nepavyko ištrinti dainos", "error");
+                            setSyncStatus("error", "Klaida trinant");
+                        }
+                    });
+                }
+
+                container.appendChild(item);
+            });
+        }
+
+        /* =========================================================
+           ADMIN BŪSENOS VALDYMAS
+        ========================================================= */
+        function setAdminMode(enabled) {
+            isAdmin = enabled;
+            const badge = document.getElementById("role-badge");
+            const headerBtnText = document.getElementById("header-admin-btn-text");
+
+            if (isAdmin) {
+                badge.textContent = "ADMIN (Gali trinti visas dainas)";
+                badge.className = "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FF003C]/20 text-[#FF003C] mt-1";
+                headerBtnText.textContent = "Atsijungti (Admin)";
+                showToast("Sėkmingai prisijungta kaip Admin!", "success");
+            } else {
+                badge.textContent = "Svečio režimas";
+                badge.className = "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] mt-1";
+                headerBtnText.textContent = "Admin prisijungimas";
+            }
+            renderPlaylist();
+        }
+
+        /* =========================================================
+           ĮVYKIŲ KLAUSYKLIAI (Event Listeners)
+        ========================================================= */
+        document.getElementById("btn-enter-guest").addEventListener("click", () => {
+            document.getElementById("landing-overlay").classList.add("hidden");
+            showToast("Sveiki! Galite klausytis ir reguliuoti Bass.", "info");
+        });
+
+        document.getElementById("btn-show-admin-login").addEventListener("click", () => {
+            document.getElementById("admin-modal").classList.remove("hidden");
+            document.getElementById("admin-password-input").focus();
+        });
+
+        document.getElementById("btn-close-admin-modal").addEventListener("click", () => {
+            document.getElementById("admin-modal").classList.add("hidden");
+        });
+
+        document.getElementById("header-admin-btn").addEventListener("click", () => {
+            if (isAdmin) {
+                setAdminMode(false);
+                showToast("Atsijungta iš Admin režimo", "info");
+            } else {
+                document.getElementById("admin-modal").classList.remove("hidden");
+                document.getElementById("admin-password-input").focus();
+            }
+        });
+
+        document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const pass = document.getElementById("admin-password-input").value;
+            if (pass === ADMIN_PASSWORD) {
+                document.getElementById("admin-modal").classList.add("hidden");
+                document.getElementById("landing-overlay").classList.add("hidden");
+                document.getElementById("admin-password-input").value = "";
+                setAdminMode(true);
+            } else {
+                showToast("Neteisingas slaptažodis!", "error");
+            }
+        });
+
+        // Grotuvo mygtukai
+        document.getElementById("btn-play").addEventListener("click", () => {
+            if (isPlaying) pauseAudio();
+            else playAudio();
+        });
+
+        document.getElementById("btn-next").addEventListener("click", () => loadTrack(currentIndex + 1, true));
+        document.getElementById("btn-prev").addEventListener("click", () => loadTrack(currentIndex - 1, true));
+
+        document.getElementById("btn-loop").addEventListener("click", (e) => {
+            isLooping = !isLooping;
+            audioElement.loop = isLooping;
+            e.currentTarget.classList.toggle("text-[#00FF41]", isLooping);
+            e.currentTarget.classList.toggle("text-gray-400", !isLooping);
+            showToast(isLooping ? "Kartojimas įjungtas" : "Kartojimas išjungtas", "info");
+        });
+
+        // Dabartinės dainos Like mygtukas
+        document.getElementById("current-like-btn").addEventListener("click", () => {
+            if (tracks.length && tracks[currentIndex]) {
+                toggleLike(tracks[currentIndex].id);
+            }
+        });
+
+        // Bass Boost reguliavimas
+        document.getElementById("bass-slider").addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            document.getElementById("bass-value").textContent = `${val > 0 ? '+' : ''}${val} dB`;
+            if (bassFilter) bassFilter.gain.value = val;
+        });
+
+        // EXTREME BASS mygtukas
+        document.getElementById("btn-extreme-bass").addEventListener("click", (e) => {
+            isExtremeBass = !isExtremeBass;
+            const btn = e.currentTarget;
+            const slider = document.getElementById("bass-slider");
+
+            if (isExtremeBass) {
+                slider.value = 35;
+                slider.dispatchEvent(new Event("input"));
+                if (subBassFilter) subBassFilter.gain.value = 18;
+                btn.classList.add("bg-[#FF003C]", "text-white", "glow-red");
+                btn.classList.remove("bg-black/60", "text-[#FF003C]");
+                showToast("EXTREME BASS ĮJUNGTAS! 🔥", "error");
+            } else {
+                slider.value = 0;
+                slider.dispatchEvent(new Event("input"));
+                if (subBassFilter) subBassFilter.gain.value = 0;
+                btn.classList.remove("bg-[#FF003C]", "text-white", "glow-red");
+                btn.classList.add("bg-black/60", "text-[#FF003C]");
+                showToast("Extreme Bass išjungtas", "info");
+            }
+        });
+
+        // Garso reguliavimas
+        document.getElementById("volume-slider").addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            document.getElementById("volume-value").textContent = `${val}%`;
+            if (gainNode) gainNode.gain.value = val / 100;
+            isMuted = val === 0;
+            document.getElementById("volume-icon").className = isMuted ? "fa-solid fa-volume-xmark text-[#FF003C]" : "fa-solid fa-volume-high";
+        });
+
+        document.getElementById("btn-mute").addEventListener("click", () => {
+            const slider = document.getElementById("volume-slider");
+            if (!isMuted) {
+                previousVolume = slider.value;
+                slider.value = 0;
+            } else {
+                slider.value = previousVolume || 100;
+            }
+            slider.dispatchEvent(new Event("input"));
+        });
+
+        // Laiko juosta
+        audioElement.addEventListener("timeupdate", () => {
+            if (!isNaN(audioElement.duration)) {
+                const progress = (audioElement.currentTime / audioElement.duration) * 100;
+                document.getElementById("seek-bar").value = progress;
+                document.getElementById("current-time").textContent = formatTime(audioElement.currentTime);
+                document.getElementById("total-time").textContent = formatTime(audioElement.duration);
+            }
+        });
+
+        audioElement.addEventListener("ended", () => {
+            if (!isLooping) loadTrack(currentIndex + 1, true);
+        });
+
+        document.getElementById("seek-bar").addEventListener("input", (e) => {
+            if (!isNaN(audioElement.duration)) {
+                audioElement.currentTime = (e.target.value / 100) * audioElement.duration;
+            }
+        });
+
+        // Failų įkėlimas (Admin)
+        const fileInput = document.getElementById("upload-file");
+        const dropZone = document.getElementById("drop-zone");
+
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files.length > 0) {
+                document.getElementById("file-name-label").textContent = `Pasirinkta: ${fileInput.files[0].name}`;
+            }
+        });
+
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("border-[#00FF41]", "bg-[#00FF41]/10");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("border-[#00FF41]", "bg-[#00FF41]/10");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("border-[#00FF41]", "bg-[#00FF41]/10");
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                document.getElementById("file-name-label").textContent = `Pasirinkta: ${e.dataTransfer.files[0].name}`;
+            }
+        });
+
+        document.getElementById("upload-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById("upload-title").value.trim();
+            const artist = document.getElementById("upload-artist").value.trim() || "Mano kūryba";
+            const file = fileInput.files[0];
+
+            if (!file) return showToast("Pasirinkite garso failą!", "error");
+
+            const submitBtn = document.getElementById("upload-submit-btn");
+            const progressContainer = document.getElementById("upload-progress-container");
+            const progressBar = document.getElementById("upload-progress-bar");
+            const progressPercent = document.getElementById("upload-progress-percent");
+            const progressLabel = document.getElementById("upload-progress-label");
+
+            const updateProgress = (pct, label) => {
+                progressContainer.classList.remove("hidden");
+                progressBar.style.width = `${pct}%`;
+                progressPercent.textContent = `${Math.round(pct)}%`;
+                if (label) progressLabel.textContent = label;
+            };
+
+            submitBtn.disabled = true;
+            setSyncStatus("saving", "Išsaugoma...");
+            updateProgress(5, "Ruošiama...");
+
+            const trackId = "track-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6);
+
+            try {
+                let savedInCloud = false;
+
+                // 1 BŪDAS: Firebase Storage (palaiko bet kokio dydžio failus su progreso juosta)
+                if (cloudEnabled && currentUser && storage) {
+                    try {
+                        updateProgress(10, "Keliama į debesiją (Storage)...");
+                        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                        const storageRef = ref(storage, `artifacts/${appId}/public/audio/${trackId}_${safeName}`);
+                        const uploadTask = uploadBytesResumable(storageRef, file);
+
+                        const downloadUrl = await new Promise((resolve, reject) => {
+                            uploadTask.on(
+                                "state_changed",
+                                (snapshot) => {
+                                    const pct = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                                    updateProgress(pct, "Keliama į debesiją...");
+                                },
+                                (error) => reject(error),
+                                async () => {
+                                    try {
+                                        const url = await getDownloadURL(uploadTask.snapshot.ref);
+                                        resolve(url);
+                                    } catch (err) {
+                                        reject(err);
+                                    }
+                                }
+                            );
+                        });
+
+                        const cloudTrack = {
+                            title,
+                            artist,
+                            ownerId: currentUserId,
+                            likes: 0,
+                            createdAt: Date.now(),
+                            audioUrl: downloadUrl,
+                            storagePath: storageRef.fullPath
+                        };
+                        const docRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'tracks', trackId);
+                        await setDoc(docRef, cloudTrack);
+                        savedInCloud = true;
+                        updateProgress(100, "Įkelta!");
+                        setSyncStatus("synced", "Sinchronizuota (Debesyje)");
+                        showToast(`Daina „${title}“ įkelta į debesiją visiems!`, "success");
+                    } catch (storageErr) {
+                        console.warn("Firebase Storage nepasiekiamas, bandomas skaidymas (chunking):", storageErr);
+                    }
+                }
+
+                // 2 BŪDAS: Failo skaidymas (chunking) į dalis po ~500KB Firestore (jei failas iki ~4MB)
+                if (!savedInCloud && cloudEnabled && currentUser && firestore && file.size <= 4 * 1024 * 1024) {
+                    try {
+                        updateProgress(20, "Skaidoma į dalis debesyje...");
+                        const dataUrl = await fileToDataUrl(file);
+                        const chunkSize = 480 * 1024;
+                        const totalChunks = Math.ceil(dataUrl.length / chunkSize);
+
+                        const docRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'tracks', trackId);
+                        await setDoc(docRef, {
+                            title,
+                            artist,
+                            ownerId: currentUserId,
+                            likes: 0,
+                            createdAt: Date.now(),
+                            isChunked: true,
+                            totalChunks
+                        });
+
+                        for (let i = 0; i < totalChunks; i++) {
+                            const chunkData = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
+                            const chunkRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'tracks', trackId, 'chunks', `chunk_${i}`);
+                            await setDoc(chunkRef, { index: i, data: chunkData });
+                            updateProgress(20 + ((i + 1) / totalChunks) * 80, `Išsaugoma dalis ${i + 1}/${totalChunks}...`);
+                        }
+
+                        savedInCloud = true;
+                        setSyncStatus("synced", "Sinchronizuota (Debesyje)");
+                        showToast(`Daina „${title}“ išsaugota debesyje visiems!`, "success");
+                    } catch (chunkErr) {
+                        console.warn("Chunking klaida, išsaugoma vietinėje IndexedDB:", chunkErr);
+                    }
+                }
+
+                // 3 BŪDAS (Atsarginis): Pilnas originalus Blob failas vietinėje IndexedDB (be dydžio limito)
+                if (!savedInCloud) {
+                    updateProgress(70, "Išsaugoma įrenginyje (IndexedDB)...");
+                    const localTrack = {
+                        id: trackId,
+                        title,
+                        artist,
+                        ownerId: currentUserId,
+                        likes: 0,
+                        createdAt: Date.now(),
+                        isLocalOnly: true,
+                        blob: file
+                    };
+                    await saveTrackToDB(localTrack);
+                    tracks.unshift(localTrack);
+                    loadTrack(0, false);
+                    updateProgress(100, "Išsaugota!");
+                    setSyncStatus("offline", "Išsaugota įrenginyje");
+                    showToast(`Daina „${title}“ išsaugota šiame įrenginyje.`, "success");
+                }
+
+                document.getElementById("upload-form").reset();
+                document.getElementById("file-name-label").textContent = "Paspauskite arba įtempkite .mp3 / .wav / .ogg / .m4a";
+                setTimeout(() => {
+                    progressContainer.classList.add("hidden");
+                    progressBar.style.width = "0%";
+                }, 1800);
+            } catch (err) {
+                console.error(err);
+                showToast("Klaida išsaugant failą", "error");
+                setSyncStatus("error", "Klaida išsaugant");
+                progressContainer.classList.add("hidden");
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        /* =========================================================
+           INICIALIZACIJA
+        ========================================================= */
+        window.onload = async function () {
+            await initDB();
+            const isCloudReady = await initCloudSync();
+            if (!isCloudReady) {
+                tracks = await getAllTracksFromDB();
+                loadTrack(0, false);
+            }
+        };
+    </script>
+</body>
+</html>
